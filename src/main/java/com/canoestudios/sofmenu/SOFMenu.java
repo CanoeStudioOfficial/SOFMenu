@@ -1,6 +1,7 @@
 package com.canoestudios.sofmenu;
 
 import com.canoestudios.sofmenu.client.ClientEventHandler;
+import com.canoestudios.sofmenu.client.loading.LoadingScreenHandler;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 import net.minecraftforge.fml.relauncher.Side;
@@ -23,6 +24,7 @@ public class SOFMenu {
         LOGGER.info("Loading {}.", Tags.MOD_NAME);
 
         if (event.getSide() == Side.CLIENT) {
+            LoadingScreenHandler.load();
             MinecraftForge.EVENT_BUS.register(new ClientEventHandler());
         }
     }

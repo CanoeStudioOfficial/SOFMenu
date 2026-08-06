@@ -1,6 +1,7 @@
 package com.canoestudios.sofmenu.client.resources;
 
 import com.canoestudios.sofmenu.client.gui.SofMainMenuScreen;
+import com.canoestudios.sofmenu.client.loading.LoadingScreenBackground;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.SimpleTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
@@ -26,6 +27,11 @@ public final class MenuTextureCache {
 
     public static void schedulePreload() {
         for (ResourceLocation texture : SofMainMenuScreen.getPreloadTextures()) {
+            if (!LOADED_TEXTURES.contains(texture) && QUEUED_TEXTURES.add(texture)) {
+                PRELOAD_QUEUE.offer(texture);
+            }
+        }
+        for (ResourceLocation texture : LoadingScreenBackground.getPreloadTextures()) {
             if (!LOADED_TEXTURES.contains(texture) && QUEUED_TEXTURES.add(texture)) {
                 PRELOAD_QUEUE.offer(texture);
             }

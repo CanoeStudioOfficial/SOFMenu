@@ -2,12 +2,19 @@ package com.canoestudios.sofmenu.client;
 
 import com.canoestudios.sofmenu.SOFMenu;
 import com.canoestudios.sofmenu.client.gui.SofMainMenuScreen;
+import com.canoestudios.sofmenu.client.loading.GuiConnectingOverride;
+import com.canoestudios.sofmenu.client.loading.GuiDownloadTerrainOverride;
+import com.canoestudios.sofmenu.client.loading.GuiWorkingOverride;
+import com.canoestudios.sofmenu.client.loading.LoadingScreenRendererCustom;
 import com.canoestudios.sofmenu.client.resources.MenuTextureCache;
 import com.canoestudios.sofmenu.client.session.LastSessionStore;
 import com.canoestudios.sofmenu.client.window.WindowCustomizer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiMainMenu;
 import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.gui.GuiScreenWorking;
+import net.minecraft.client.gui.GuiDownloadTerrain;
+import net.minecraft.client.multiplayer.GuiConnecting;
 import net.minecraftforge.client.event.GuiOpenEvent;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -23,6 +30,19 @@ public class ClientEventHandler {
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public void onGuiOpen(GuiOpenEvent event) {
         GuiScreen gui = event.getGui();
+
+        if (gui instanceof GuiDownloadTerrain && !(gui instanceof GuiDownloadTerrainOverride)) {
+            event.setGui(new GuiDownloadTerrainOverride());
+            return;
+        }
+        if (gui instanceof GuiScreenWorking && !(gui instanceof GuiWorkingOverride)) {
+            event.setGui(new GuiWorkingOverride());
+            return;
+        }
+        if (gui instanceof GuiConnecting && !(gui instanceof GuiConnectingOverride)) {
+            event.setGui(new GuiConnectingOverride((GuiConnecting) gui));
+            return;
+        }
         if (!(gui instanceof GuiMainMenu) || gui instanceof SofMainMenuScreen) {
             return;
         }
@@ -34,6 +54,14 @@ public class ClientEventHandler {
 
         MenuTextureCache.schedulePreload();
         event.setGui(new SofMainMenuScreen());
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public void onRenderTick(TickEvent.RenderTickEvent event) {
+        Minecraft minecraft = Minecraft.getMinecraft();
+        if (!(minecraft.loadingScreen instanceof LoadingScreenRendererCustom)) {
+            minecraft.loadingScreen = new LoadingScreenRendererCustom(minecraft);
+        }
     }
 
     @SubscribeEvent
