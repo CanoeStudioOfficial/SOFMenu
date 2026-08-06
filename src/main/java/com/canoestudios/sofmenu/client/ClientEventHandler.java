@@ -26,6 +26,8 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 public class ClientEventHandler {
 
     private boolean windowCustomized;
+    private int loadingScreenWidth = -1;
+    private int loadingScreenHeight = -1;
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public void onGuiOpen(GuiOpenEvent event) {
@@ -58,19 +60,17 @@ public class ClientEventHandler {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public void onRenderTick(TickEvent.RenderTickEvent event) {
-        Minecraft minecraft = Minecraft.getMinecraft();
-        if (!(minecraft.loadingScreen instanceof LoadingScreenRendererCustom)) {
-            minecraft.loadingScreen = new LoadingScreenRendererCustom(minecraft);
-        }
+        this.ensureLoadingScreenRenderer(Minecraft.getMinecraft());
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
     public void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) {
             return;
         }
 
         Minecraft minecraft = Minecraft.getMinecraft();
+        this.ensureLoadingScreenRenderer(minecraft);
         if (!this.windowCustomized) {
             this.windowCustomized = true;
             WindowCustomizer.apply(minecraft, SOFMenu.LOGGER);
@@ -79,6 +79,23 @@ public class ClientEventHandler {
 
         MenuTextureCache.tick(minecraft, SOFMenu.LOGGER);
         LastSessionStore.recordCurrentSession(minecraft);
+    }
+
+    /**
+     * Minecraft.resize() replaces the loading renderer with the vanilla one.
+     * ClientTickEvent still runs while the loading screen is active, so it is
+     * the reliable place to reclaim it after a window resize.
+     */
+    private void ensureLoadingScreenRenderer(Minecraft minecraft) {
+        int displayWidth = minecraft.displayWidth;
+        int displayHeight = minecraft.displayHeight;
+        if (!(minecraft.loadingScreen instanceof LoadingScreenRendererCustom)
+                || this.loadingScreenWidth != displayWidth
+                || this.loadingScreenHeight != displayHeight) {
+            minecraft.loadingScreen = new LoadingScreenRendererCustom(minecraft);
+            this.loadingScreenWidth = displayWidth;
+            this.loadingScreenHeight = displayHeight;
+        }
     }
 
     private static boolean isCleanTitleState(Minecraft minecraft) {

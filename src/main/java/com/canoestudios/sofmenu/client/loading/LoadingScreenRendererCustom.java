@@ -25,28 +25,41 @@ public class LoadingScreenRendererCustom extends LoadingScreenRenderer {
     private String currentlyDisplayedText = "";
     private long systemTime = Minecraft.getSystemTime();
 
+    /*
+     * Minecraft.resize() creates a fresh renderer. Keep the latest text so a
+     * resize does not briefly reset the custom loading screen to an empty
+     * vanilla-looking state while the current operation continues.
+     */
+    private static volatile String lastMessage = "";
+    private static volatile String lastCurrentlyDisplayedText = "";
+
     public LoadingScreenRendererCustom(Minecraft minecraft) {
         super(minecraft);
         this.minecraft = minecraft;
         this.framebuffer = new Framebuffer(minecraft.displayWidth, minecraft.displayHeight, false);
         this.framebuffer.setFramebufferFilter(9728);
+        this.message = lastMessage;
+        this.currentlyDisplayedText = lastCurrentlyDisplayedText;
     }
 
     @Override
     public void resetProgressAndMessage(String message) {
         this.currentlyDisplayedText = message;
+        lastCurrentlyDisplayedText = message;
         super.resetProgressAndMessage(message);
     }
 
     @Override
     public void displaySavingString(String message) {
         this.currentlyDisplayedText = message;
+        lastCurrentlyDisplayedText = message;
         super.displaySavingString(message);
     }
 
     @Override
     public void displayLoadingString(String message) {
         this.message = message;
+        lastMessage = message;
         this.systemTime = 0L;
         super.displayLoadingString(message);
         this.systemTime = 0L;
@@ -91,21 +104,22 @@ public class LoadingScreenRendererCustom extends LoadingScreenRenderer {
                 GlStateManager.tryBlendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA,
                         GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
                         GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
-                int widgetLeft = LoadingScreenBackground.getWidgetLeft(width);
-                int widgetTop = LoadingScreenBackground.getWidgetTop(width, height);
-                int widgetWidth = LoadingScreenBackground.getWidgetWidth(width);
                 String detailText = this.message.isEmpty() ? this.currentlyDisplayedText : this.message;
-                this.minecraft.fontRenderer.drawStringWithShadow(LoadingScreenBackground.getAnimatedLoadingText(),
-                        widgetLeft + 10.0F, widgetTop + 10.0F, 0xFFFFFF);
+                int textY = height / 2 - 12;
+                String loadingText = LoadingScreenBackground.getAnimatedLoadingText();
+                this.minecraft.fontRenderer.drawStringWithShadow(loadingText,
+                        (width - this.minecraft.fontRenderer.getStringWidth(loadingText)) / 2.0F,
+                        textY, 0xFFFFFF);
                 if (!detailText.isEmpty()) {
                     this.minecraft.fontRenderer.drawStringWithShadow(detailText,
-                            widgetLeft + 10.0F, widgetTop + 25.0F, 0xFFFFFF);
+                            (width - this.minecraft.fontRenderer.getStringWidth(detailText)) / 2.0F,
+                            textY + 14.0F, 0xFFFFFF);
                 }
                 String progressText = progress < 0 ? "" : progress + "%";
                 if (!progressText.isEmpty()) {
                     this.minecraft.fontRenderer.drawStringWithShadow(progressText,
-                            widgetLeft + widgetWidth - this.minecraft.fontRenderer.getStringWidth(progressText) - 10.0F,
-                            widgetTop + LoadingScreenBackground.getWidgetHeight(width) - 18.0F, 0xFFFFFF);
+                            (width - this.minecraft.fontRenderer.getStringWidth(progressText)) / 2.0F,
+                            textY + 28.0F, 0xFFFFFF);
                 }
             }
         } catch (IOException exception) {

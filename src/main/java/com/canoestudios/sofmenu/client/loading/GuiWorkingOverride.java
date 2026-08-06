@@ -50,16 +50,12 @@ public class GuiWorkingOverride extends GuiScreenWorking {
         }
 
         LoadingScreenHandler.getInstance().renderScreen(this.mc, this.width, this.height, this.progress);
-        int widgetLeft = LoadingScreenBackground.getWidgetLeft(this.width);
-        int widgetTop = LoadingScreenBackground.getWidgetTop(this.width, this.height);
-        int widgetWidth = LoadingScreenBackground.getWidgetWidth(this.width);
-        this.fontRenderer.drawStringWithShadow(LoadingScreenBackground.getAnimatedLoadingText(),
-                widgetLeft + 10, widgetTop + 10, 0xFFFFFF);
-        this.fontRenderer.drawStringWithShadow(this.stage.isEmpty() ? this.title : this.stage,
-                widgetLeft + 10, widgetTop + 25, 0xFFFFFF);
+        int textY = this.height / 2 - 20;
+        this.drawCenteredString(this.fontRenderer, LoadingScreenBackground.getAnimatedLoadingText(),
+                this.width / 2, textY, 0xFFFFFF);
+        this.drawCenteredString(this.fontRenderer, this.stage.isEmpty() ? this.title : this.stage,
+                this.width / 2, textY + 16, 0xFFFFFF);
         String progressText = this.progress + "%";
-        this.fontRenderer.drawStringWithShadow(progressText,
-                widgetLeft + widgetWidth - this.fontRenderer.getStringWidth(progressText) - 10,
-                widgetTop + LoadingScreenBackground.getWidgetHeight(this.width) - 18, 0xFFFFFF);
+        this.drawCenteredString(this.fontRenderer, progressText, this.width / 2, textY + 32, 0xFFFFFF);
     }
 }

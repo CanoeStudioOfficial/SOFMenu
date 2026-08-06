@@ -68,12 +68,10 @@ public class GuiConnectingOverride extends GuiScreen {
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
         LoadingScreenHandler.getInstance().renderScreen(this.mc, this.width, this.height);
         String key = getNetworkManager() == null ? "connect.connecting" : "connect.authorizing";
-        this.fontRenderer.drawStringWithShadow(LoadingScreenBackground.getAnimatedLoadingText(),
-                LoadingScreenBackground.getWidgetLeft(this.width) + 10,
-                LoadingScreenBackground.getWidgetTop(this.width, this.height) + 10, 0xFFFFFF);
-        this.fontRenderer.drawStringWithShadow(I18n.format(key),
-                LoadingScreenBackground.getWidgetLeft(this.width) + 10,
-                LoadingScreenBackground.getWidgetTop(this.width, this.height) + 25, 0xFFFFFF);
+        this.drawCenteredString(this.fontRenderer, LoadingScreenBackground.getAnimatedLoadingText(),
+                this.width / 2, this.height / 2 - 12, 0xFFFFFF);
+        this.drawCenteredString(this.fontRenderer, I18n.format(key),
+                this.width / 2, this.height / 2 + 4, 0xFFFFFF);
         super.drawScreen(mouseX, mouseY, partialTicks);
     }
 

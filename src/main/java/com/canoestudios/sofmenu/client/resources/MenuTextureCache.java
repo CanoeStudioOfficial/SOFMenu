@@ -44,6 +44,7 @@ public final class MenuTextureCache {
         }
 
         schedulePreload();
+        LoadingScreenBackground.preloadNextBlurredFrame(minecraft);
         ResourceLocation texture = PRELOAD_QUEUE.poll();
         if (texture == null) {
             return;
